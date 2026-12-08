@@ -7,7 +7,30 @@
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+    <script>
+        // Paleta Senado: índigo #2E338C, azuis #0477BF / #049DD9 / #05C7F2, verde #5DBF4E
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        serif: ['"Source Serif 4"', 'Georgia', 'serif']
+                    },
+                    colors: {
+                        blue: {
+                            50: '#EAF3FB', 100: '#D5E8F7', 200: '#AFD3EF', 300: '#7DBBE6', 400: '#3FA9E0',
+                            500: '#049DD9', 600: '#0477BF', 700: '#2E338C', 800: '#262A75', 900: '#1B1F5E'
+                        },
+                        slate: { 800: '#232873', 900: '#171A4E' },
+                        senado: { indigo: '#2E338C', blue: '#0477BF', sky: '#049DD9', cyan: '#05C7F2', green: '#5DBF4E' }
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+
     <!-- React & ReactDOM -->
     <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
     <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -28,7 +51,7 @@
     <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
 
     <style>
-        body { background-color: #f8fafc; }
+        body { background-color: #F4F7FB; }
         .fade-in { animation: fadeIn 0.5s ease-in; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
@@ -36,7 +59,7 @@
         @keyframes modalPop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
         
         /* Custom Checkbox Style */
-        .checkbox-wrapper input:checked + div { background-color: #2563eb; border-color: #2563eb; }
+        .checkbox-wrapper input:checked + div { background-color: #0477BF; border-color: #0477BF; }
         .checkbox-wrapper input:checked + div svg { display: block; }
     </style>
 </head>
@@ -127,7 +150,7 @@
             const [funprespPerc, setFunprespPerc] = useState(8.5);
             const [temAeq, setTemAeq] = useState(false);
             const [aeqPerc, setAeqPerc] = useState(15);
-            const [comProgressao, setComProgressao] = useState(false);
+            const [comProgressao, setComProgressao] = useState(true);
             const [expandCareer, setExpandCareer] = useState(false);
             const [modalYear, setModalYear] = useState(null);
             const [selectedFC, setSelectedFC] = useState("");
@@ -219,9 +242,15 @@
                 const valAlimentacao = VALE_ALIMENTACAO;
 
                 // Cálculo FC (Sempre sobre o Padrão 45 de Analista)
+                // Fator e vencimento seguem regras distintas (Veto 12/2026, dispositivo 12.26.029):
+                // - Fator: só diminui nos anos marcados (veto derrubado); sem marcação, fica fixo.
+                // - Vencimento do padrão 45: segue o ano real (Lei 15.350/2026 sancionada, tabela A do Anexo I não vetada).
                 let valFC = 0;
+                let fcFator = 0;
                 if (selectedFC && FC_FACTORS[selectedFC]) {
-                    valFC = baseUniversalTop45 * FC_FACTORS[selectedFC][effectiveYearKey];
+                    const vbYearKey = Math.min(parseInt(yearStr), 2029).toString();
+                    fcFator = FC_FACTORS[selectedFC][effectiveYearKey];
+                    valFC = SALARIES.analista[45][vbYearKey] * fcFator;
                 }
 
                 // NOVO (TCU, 15/07/2026): a FC (Função Comissionada) passou a ser considerada
@@ -258,7 +287,7 @@
 
                 return { 
                     brutoTotalDisplay, 
-                    base, gal, gr, gdae, valAeq, valVpi, valFC,
+                    base, gal, gr, gdae, valAeq, valVpi, valFC, fcFator,
                     valCreche, valAlimentacao, 
                     abateTeto, pss, valFunpresp, irpf, liquido, currentPadrao,
                     effectiveYearKey,
@@ -302,14 +331,17 @@
 
             return (
                 <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-4 md:p-8 fade-in relative">
-                    <div className="max-w-7xl mx-auto">
+                    <div className="max-w-[1680px] mx-auto">
                         
-                        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                            <div>
-                                <h1 className="text-3xl font-black text-slate-800 flex items-center gap-2">
-                                    <Icon name="trending-up" className="text-blue-600" /> Simulador {cargo === 'analista' ? 'Analista' : 'Técnico'} Legislativo
-                                </h1>
-                                <p className="text-slate-500 font-medium">Senado Federal • PL 2025</p>
+                        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 rounded-3xl px-6 py-5 md:px-8 shadow-lg border-b-4 border-senado-green bg-gradient-to-r from-senado-indigo to-senado-blue">
+                            <div className="flex items-center gap-4">
+                                <img src="assets/senado-logo.jpg" alt="Senado Federal" className="h-14 w-14 rounded-xl shadow-md ring-2 ring-white/70 shrink-0" />
+                                <div>
+                                    <h1 className="text-2xl md:text-3xl font-serif font-bold text-white leading-tight">
+                                        Simulador {cargo === 'analista' ? 'Analista' : 'Técnico'} Legislativo
+                                    </h1>
+                                    <p className="text-sky-100 text-sm font-semibold tracking-wide">Senado Federal • PL 2025</p>
+                                </div>
                             </div>
                             <div className="flex flex-wrap gap-2">
                                 <div className="bg-white px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-[10px] font-black text-slate-600 flex items-center gap-2 uppercase tracking-wider">
@@ -321,10 +353,10 @@
                             </div>
                         </header>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] 2xl:grid-cols-[380px_minmax(0,1fr)] gap-6">
                             
                             {/* SIDEBAR */}
-                            <aside className="lg:col-span-1 space-y-4">
+                            <aside className="space-y-4">
                                 
                                 {/* SELETOR DE CARGO */}
                                 <div className="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex gap-2">
@@ -349,7 +381,15 @@
 
                                     {/* STATUS APROVAÇÃO */}
                                     <div className="mb-6 border-b border-slate-100 pb-4">
-                                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Status Aprovação (Tabelas)</label>
+                                        <div className="flex items-center gap-1.5 mb-2">
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Status Aprovação (Tabelas)</label>
+                                            <span tabIndex={0} className="relative group inline-flex cursor-help text-slate-400 hover:text-blue-600 focus:text-blue-600 outline-none">
+                                                <Icon name="info" size={13} />
+                                                <span role="tooltip" className="pointer-events-none absolute left-0 top-full mt-2 z-50 w-64 rounded-lg bg-slate-800 p-3 text-[11px] font-medium normal-case leading-snug tracking-normal text-slate-100 shadow-xl opacity-0 invisible transition-opacity group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible">
+                                                    <strong className="text-white">Funções Comissionadas (FC):</strong> cada ano marcado simula a <strong className="text-white">derrubada do veto</strong> (dispositivo 12.26.029) naquele ano: o fator cai até lá e depois fica fixo. Anos anteriores sem marcação mantêm o fator atual (cenário de veto mantido).
+                                                </span>
+                                            </span>
+                                        </div>
                                         <div className="grid grid-cols-2 gap-2">
                                             {["2026", "2027", "2028", "2029"].map(year => (
                                                 <label key={year} className="checkbox-wrapper flex items-center gap-2 cursor-pointer bg-slate-50 p-2 rounded-lg border border-slate-100 hover:border-blue-200 transition-colors">
@@ -547,7 +587,7 @@
                             </aside>
 
                             {/* DASHBOARD */}
-                            <main className="lg:col-span-3 space-y-6">
+                            <main className="min-w-0 space-y-6">
                                 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {yearsData.map((data, idx) => (
@@ -579,6 +619,9 @@
                                                             <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-lg font-bold mb-1">Base: {data.effectiveYearKey}</span>
                                                         )}
                                                     </h3>
+                                                    {selectedFC && data.valFC > 0 && data.effectiveYearKey !== data.year && (
+                                                        <p className="text-[10px] font-bold text-slate-500 mt-1">FC: fator {data.effectiveYearKey} · VB {Math.min(parseInt(data.year), 2029)}</p>
+                                                    )}
                                                 </div>
                                                 <div className="text-right mt-8">
                                                     <p className="text-[10px] font-bold text-slate-400 uppercase mb-1 tracking-tighter">Líquido Estimado</p>
@@ -628,7 +671,7 @@
                                                                             <span className="font-mono">-{formatBRL(data.abateTeto)}</span>
                                                                         </div>
                                                                     )}
-                                                                    {data.valFC > 0 && <div className="flex justify-between text-indigo-700 font-bold"><span>{selectedFC} <span className="text-emerald-600 font-black">(fora do teto)</span>:</span><span className="font-mono">{formatBRL(data.valFC)}</span></div>}
+                                                                    {data.valFC > 0 && <div className="flex justify-between text-indigo-700 font-bold"><span>{selectedFC} <span className="text-slate-400 font-semibold">(fator {data.fcFator.toFixed(2).replace('.', ',')})</span> <span className="text-emerald-600 font-black">(fora do teto)</span>:</span><span className="font-mono">{formatBRL(data.valFC)}</span></div>}
                                                                 </div>
                                                                 <div className="flex justify-between mt-2 pt-2 border-t border-slate-200 font-black text-slate-800">
                                                                     <span>= Total Tributável:</span>
@@ -730,12 +773,28 @@
                         <footer className="mt-12 pt-8 border-t border-slate-200 text-center space-y-4">
                             <p className="text-slate-400 text-[9px] font-black uppercase tracking-[0.2em]">Dashboard Senado Federal • v1 • Analista e Técnico</p>
 
-                            <div className="max-w-2xl mx-auto text-left bg-white border border-slate-200 rounded-2xl p-5">
-                                <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                    <Icon name="history" size={13} className="text-blue-500" /> Histórico de Atualizações
-                                </h5>
-                                <div className="divide-y divide-slate-200">
+                            <details className="group max-w-2xl mx-auto text-left bg-white border border-slate-200 rounded-2xl">
+                                <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none p-5 min-h-[44px] flex items-center justify-between gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest rounded-2xl hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500">
+                                    <span className="flex items-center gap-2"><Icon name="history" size={13} className="text-blue-500" /> Histórico de Atualizações</span>
+                                    <svg className="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                                </summary>
+                                <div className="divide-y divide-slate-200 px-5 pb-5">
                                     <div className="flex gap-3 pb-3">
+                                        <span className="text-[10px] font-black text-violet-600 bg-violet-50 border border-violet-100 px-2 py-0.5 rounded-md whitespace-nowrap h-fit">08/12/2026</span>
+                                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                                            <span className="inline-flex items-center gap-1 text-[9px] font-black text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded mr-1 align-middle uppercase tracking-wider"><Icon name="calculator" size={10} /> Cálculo</span>
+                                            <strong>Funções Comissionadas e o Veto 12/2026.</strong> Com o veto ao dispositivo 12.26.029 (inciso VII do art. 10 da Lei 12.300/2010), os <strong>fatores das FCs deixam de diminuir</strong> em 2027 e 2028 e ficam fixos, aplicados sobre um vencimento do padrão 45 que continua crescendo. Esse é o cenário padrão agora. Em <strong>Status Aprovação</strong>, marcar um ano simula a <strong>derrubada do veto</strong>: o fator cai até esse ano e depois fica fixo.
+                                            <br />Agradecimento a <strong>Jáder de Alencar Vasconcelos</strong> pela indicação e pelos cálculos.
+                                        </p>
+                                    </div>
+                                    <div className="flex gap-3 py-3">
+                                        <span className="text-[10px] font-black text-blue-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md whitespace-nowrap h-fit">08/12/2026</span>
+                                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                                            <span className="inline-flex items-center gap-1 text-[9px] font-black text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded mr-1 align-middle uppercase tracking-wider"><Icon name="sliders-horizontal" size={10} /> Melhoria</span>
+                                            <strong>Visual e uso.</strong> Novo visual nas cores do Senado, com layout mais largo em telas grandes. A <strong>Progressão</strong> agora vem ligada por padrão: o <strong>Padrão Inicial</strong> vale para 2026 e a carreira avança um padrão por ano. Dá para desligar o botão para ver um mesmo padrão em todos os anos.
+                                        </p>
+                                    </div>
+                                    <div className="flex gap-3 py-3">
                                         <span className="text-[10px] font-black text-blue-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md whitespace-nowrap h-fit">25/11/2026</span>
                                         <p className="text-[11px] text-slate-600 leading-relaxed">
                                             <span className="inline-flex items-center gap-1 text-[9px] font-black text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded mr-1 align-middle uppercase tracking-wider"><Icon name="sliders-horizontal" size={10} /> Melhoria</span>
@@ -766,7 +825,7 @@
                                         </p>
                                     </div>
                                 </div>
-                            </div>
+                            </details>
                         </footer>
                     </div>
 
@@ -837,7 +896,8 @@
                                         <>
                                             <br/> 
                                             <span className="font-bold text-red-500">
-                                                ** Atenção: Valores baseados na tabela de {getEffectiveYearKey(modalYear)} devido à não aprovação da tabela de {modalYear}. **
+                                                ** Atenção: Valores baseados na tabela de {getEffectiveYearKey(modalYear)} devido à não aprovação da tabela de {modalYear}.
+                                                {selectedFC && ` A FC é exceção: usa o fator vigente e o vencimento do padrão 45 do ano real (${Math.min(parseInt(modalYear), 2029)}).`} **
                                             </span>
                                         </>
                                     )}
