@@ -427,7 +427,15 @@
                                     <div className="space-y-6">
                                         {/* Padrão */}
                                         <div>
-                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Padrão Inicial</label>
+                                            <div className="flex items-center gap-1.5 mb-2">
+                                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Padrão Inicial</label>
+                                                <span tabIndex={0} className="relative group inline-flex cursor-help text-slate-400 hover:text-blue-600 focus:text-blue-600 outline-none">
+                                                    <Icon name="info" size={13} />
+                                                    <span role="tooltip" className="pointer-events-none absolute left-0 top-full mt-2 z-50 w-64 rounded-lg bg-slate-800 p-3 text-[11px] font-medium normal-case leading-snug tracking-normal text-slate-100 shadow-xl opacity-0 invisible transition-opacity group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible">
+                                                        <strong className="text-white">Em qual padrão você estava em 2026?</strong> Escolha esse padrão. Com a progressão ligada, a simulação avança um padrão por ano a partir dele.
+                                                    </span>
+                                                </span>
+                                            </div>
                                             <select 
                                                 value={padraoInicial} 
                                                 onChange={(e) => setPadraoInicial(Number(e.target.value))}
@@ -742,30 +750,6 @@
                                         </button>
                                     </div>
                                 )}
-
-                                <div className="bg-slate-900 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row items-center gap-8 border border-slate-800">
-                                    <div className="flex-1">
-                                        <div className="flex items-center gap-2 mb-3">
-                                            <div className="h-2 w-2 bg-blue-500 rounded-full animate-pulse" />
-                                            <h4 className="text-sm font-black uppercase tracking-widest text-slate-400">
-                                                {regime === 'RPC' ? 'Novo Regime (RPC)' : 'Antigo Regime (Sem Limite)'}
-                                            </h4>
-                                        </div>
-                                        <p className="text-slate-300 text-sm leading-relaxed max-w-lg">
-                                            {regime === 'RPC' ? (
-                                                <>Neste cenário, sua contribuição previdenciária obrigatória (PSS) está limitada ao teto de <span className="text-white font-bold">{formatBRL(calculateYear("2026", padraoInicial).pss)}</span>.</>
-                                            ) : (
-                                                <>Neste cenário, o PSS incide sobre a <strong>remuneração total</strong> (respeitado o abate-teto), utilizando alíquotas progressivas que podem chegar a 22% nas faixas superiores.</>
-                                            )}
-                                            <br/><br/>
-                                            <span className="text-amber-300 text-xs font-bold uppercase">Nota:</span> Desde a decisão do TCU de 15/07/2026, a Função Comissionada (FC) é considerada parcela autônoma e não sofre abate-teto — apenas vencimento, GAL, GR, GDAE, AEQ e VPI continuam sujeitos ao Teto Constitucional.
-                                        </p>
-                                    </div>
-                                    <div className="bg-white/5 backdrop-blur-sm p-6 rounded-3xl border border-white/10 text-center min-w-[200px]">
-                                        <p className="text-[10px] uppercase font-black text-slate-500 mb-1">Salário Líquido Final</p>
-                                        <p className="text-4xl font-black text-blue-500">{formatBRL(yearsData[yearsData.length - 1].liquido)}</p>
-                                    </div>
-                                </div>
 
                             </main>
                         </div>
