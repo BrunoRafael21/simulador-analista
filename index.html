@@ -155,9 +155,6 @@
             const [modalYear, setModalYear] = useState(null);
             const [selectedFC, setSelectedFC] = useState("");
             
-            const [approvedYears, setApprovedYears] = useState({
-                "2026": true, "2027": false, "2028": false, "2029": false
-            });
 
             // Função para trocar de cargo e ajustar o padrão base simultaneamente
             const handleCargoChange = (newCargo) => {
@@ -172,15 +169,9 @@
             // --- LÓGICA DE CÁLCULO ---
             const formatBRL = (val) => val.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' });
 
-            const getEffectiveYearKey = (targetYear) => {
-                const target = parseInt(targetYear);
-                let searchStart = target > 2029 ? 2029 : target;
-                for (let y = searchStart; y >= 2026; y--) {
-                    const yStr = y.toString();
-                    if (approvedYears[yStr]) return yStr;
-                }
-                return "2026"; 
-            };
+            // Tabela vigente no ano. Veto 12/2026 derrubado em 17/12/2026: as colunas de 2027 a 2029
+            // de vencimento, GAL e GR valem; depois de 2029 segue a última tabela.
+            const getEffectiveYearKey = (targetYear) => Math.min(parseInt(targetYear), 2029).toString();
 
             const calculatePSS = (base, tipoRegime) => {
                 let baseCalc = base;
@@ -242,14 +233,16 @@
                 const valAlimentacao = VALE_ALIMENTACAO;
 
                 // Cálculo FC (Sempre sobre o Padrão 45 de Analista)
-                // Fator e vencimento seguem regras distintas (Veto 12/2026, dispositivo 12.26.029):
-                // - Fator: só diminui nos anos marcados (veto derrubado); sem marcação, fica fixo.
-                // - Vencimento do padrão 45: segue o ano real (Lei 15.350/2026 sancionada, tabela A do Anexo I não vetada).
+                // Fator e vencimento seguem regras distintas (Veto 12/2026):
+                // - Fator: fixo no de 2026. O Congresso manteve o veto aos dispositivos 12.26.028 e 12.26.029
+                //   (incisos VI e VII do art. 10) em 17/12/2026, então os fatores reduzidos de 2027/2028 não valem.
+                // - Vencimento do padrão 45: segue o ano real (colunas da Tabela A do Anexo I liberadas com a
+                //   derrubada dos dispositivos 12.26.033 e 12.26.035).
                 let valFC = 0;
                 let fcFator = 0;
                 if (selectedFC && FC_FACTORS[selectedFC]) {
                     const vbYearKey = Math.min(parseInt(yearStr), 2029).toString();
-                    fcFator = FC_FACTORS[selectedFC][effectiveYearKey];
+                    fcFator = FC_FACTORS[selectedFC]["2026"];
                     valFC = SALARIES.analista[45][vbYearKey] * fcFator;
                 }
 
@@ -314,7 +307,7 @@
                     const currentPadrao = comProgressao ? Math.min(padraoInicial + idx, maxPadrao) : padraoInicial;
                     return { year: y, ...calculateYear(y, currentPadrao) };
                 });
-            }, [cargo, padraoInicial, gdaePerc, vpi, numFilhos, temCreche, dependentesIR, usaFunpresp, funprespPerc, temAeq, aeqPerc, comProgressao, expandCareer, regime, selectedFC, approvedYears]);
+            }, [cargo, padraoInicial, gdaePerc, vpi, numFilhos, temCreche, dependentesIR, usaFunpresp, funprespPerc, temAeq, aeqPerc, comProgressao, expandCareer, regime, selectedFC]);
 
             const toggleRegime = (newRegime) => {
                 setRegime(newRegime);
@@ -322,9 +315,6 @@
                 else setUsaFunpresp(true);
             };
 
-            const toggleApproval = (year) => {
-                setApprovedYears(prev => ({ ...prev, [year]: !prev[year] }));
-            };
 
             // Padrões disponíveis para o dropdown do Modal
             const padroesDisponiveis = Object.keys(SALARIES[cargo]).map(Number).sort((a,b) => b-a);
@@ -378,35 +368,6 @@
                                     <h2 className="text-lg font-bold mb-6 flex items-center gap-2 text-blue-700">
                                         <Icon name="calculator" size={20} /> Configuração
                                     </h2>
-
-                                    {/* STATUS APROVAÇÃO */}
-                                    <div className="mb-6 border-b border-slate-100 pb-4">
-                                        <div className="flex items-center gap-1.5 mb-2">
-                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Status Aprovação (Tabelas)</label>
-                                            <span tabIndex={0} className="relative group inline-flex cursor-help text-slate-400 hover:text-blue-600 focus:text-blue-600 outline-none">
-                                                <Icon name="info" size={13} />
-                                                <span role="tooltip" className="pointer-events-none absolute left-0 top-full mt-2 z-50 w-64 rounded-lg bg-slate-800 p-3 text-[11px] font-medium normal-case leading-snug tracking-normal text-slate-100 shadow-xl opacity-0 invisible transition-opacity group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible">
-                                                    <strong className="text-white">Funções Comissionadas (FC):</strong> cada ano marcado simula a <strong className="text-white">derrubada do veto</strong> (dispositivo 12.26.029) naquele ano: o fator cai até lá e depois fica fixo. Anos anteriores sem marcação mantêm o fator atual (cenário de veto mantido).
-                                                </span>
-                                            </span>
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-2">
-                                            {["2026", "2027", "2028", "2029"].map(year => (
-                                                <label key={year} className="checkbox-wrapper flex items-center gap-2 cursor-pointer bg-slate-50 p-2 rounded-lg border border-slate-100 hover:border-blue-200 transition-colors">
-                                                    <input 
-                                                        type="checkbox" 
-                                                        checked={approvedYears[year]} 
-                                                        onChange={() => toggleApproval(year)}
-                                                        className="hidden"
-                                                    />
-                                                    <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${approvedYears[year] ? 'bg-blue-600 border-blue-600' : 'bg-white border-slate-300'}`}>
-                                                        <svg className="w-3 h-3 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
-                                                    </div>
-                                                    <span className={`text-xs font-bold ${approvedYears[year] ? 'text-blue-700' : 'text-slate-400 line-through'}`}>{year}</span>
-                                                </label>
-                                            ))}
-                                        </div>
-                                    </div>
 
                                     {/* SELETOR DE REGIME */}
                                     <div className="bg-slate-100 p-1 rounded-xl flex mb-6">
@@ -623,12 +584,9 @@
                                                     </div>
                                                     <h3 className="text-3xl font-black text-slate-800 flex gap-2 items-end">
                                                         {data.year}
-                                                        {data.effectiveYearKey !== data.year && (
-                                                            <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-lg font-bold mb-1">Base: {data.effectiveYearKey}</span>
-                                                        )}
                                                     </h3>
-                                                    {selectedFC && data.valFC > 0 && data.effectiveYearKey !== data.year && (
-                                                        <p className="text-[10px] font-bold text-slate-500 mt-1">FC: fator {data.effectiveYearKey} · VB {Math.min(parseInt(data.year), 2029)}</p>
+                                                    {selectedFC && data.valFC > 0 && data.year !== "2026" && (
+                                                        <p className="text-[10px] font-bold text-slate-500 mt-1">FC: fator 2026 · VB {Math.min(parseInt(data.year), 2029)}</p>
                                                     )}
                                                 </div>
                                                 <div className="text-right mt-8">
@@ -764,6 +722,14 @@
                                 </summary>
                                 <div className="divide-y divide-slate-200 px-5 pb-5">
                                     <div className="flex gap-3 pb-3">
+                                        <span className="text-[10px] font-black text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md whitespace-nowrap h-fit">18/12/2026</span>
+                                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                                            <span className="inline-flex items-center gap-1 text-[9px] font-black text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded mr-1 align-middle uppercase tracking-wider"><Icon name="gavel" size={10} /> Decisão</span>
+                                            <img src="assets/congresso-logo.png" alt="Congresso Nacional" title="Congresso Nacional" className="inline-block h-5 w-5 mr-1.5 align-middle rounded-sm" />
+                                            <strong>Veto 12/2026 apreciado.</strong> Na sessão do Congresso de 17/12/2026 foram <strong>derrubados</strong> os dispositivos que davam vigência às colunas de 2027 a 2029 (12.26.002, 004, 031, 033 e 035). As tabelas de <strong>vencimento básico, GAL e GR</strong> desses anos passam a valer, e o seletor <strong>Status Aprovação</strong> saiu: cada ano usa a própria tabela. Já o veto às <strong>FCs</strong> (12.26.028 e 029) foi <strong>mantido</strong>: o fator fica fixo no de 2026, sobre o vencimento do padrão 45 do ano. A licença compensatória (art. 9-A) não foi apreciada.
+                                        </p>
+                                    </div>
+                                    <div className="flex gap-3 py-3">
                                         <span className="text-[10px] font-black text-violet-600 bg-violet-50 border border-violet-100 px-2 py-0.5 rounded-md whitespace-nowrap h-fit">08/12/2026</span>
                                         <p className="text-[11px] text-slate-600 leading-relaxed">
                                             <span className="inline-flex items-center gap-1 text-[9px] font-black text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded mr-1 align-middle uppercase tracking-wider"><Icon name="calculator" size={10} /> Cálculo</span>
@@ -876,13 +842,10 @@
                                 </div>
                                 <p className="text-[10px] text-slate-400 mt-4 italic text-center">
                                     * O "Bruto Total" considera Vencimento + Gratificações + Adicionais (AEQ/VPI) + FC + Auxílio Alimentação. (Auxílio Creche não incluído nesta tabela geral). A FC não sofre abate-teto (TCU, 15/07/2026), mas continua incidindo PSS/IR normalmente.
-                                    {getEffectiveYearKey(modalYear) !== modalYear && (
+                                    {selectedFC && (
                                         <>
-                                            <br/> 
-                                            <span className="font-bold text-red-500">
-                                                ** Atenção: Valores baseados na tabela de {getEffectiveYearKey(modalYear)} devido à não aprovação da tabela de {modalYear}.
-                                                {selectedFC && ` A FC é exceção: usa o fator vigente e o vencimento do padrão 45 do ano real (${Math.min(parseInt(modalYear), 2029)}).`} **
-                                            </span>
+                                            <br/>
+                                            ** A FC usa o fator de 2026 (veto mantido) sobre o vencimento do padrão 45 de {getEffectiveYearKey(modalYear)}. **
                                         </>
                                     )}
                                 </p>

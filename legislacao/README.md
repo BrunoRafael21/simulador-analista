@@ -1,6 +1,6 @@
 # Legislação da proposta remuneratória do Senado (2026–2029)
 
-Atualizado em 07/10/2026.
+Atualizado em 18/12/2026.
 
 ## Situação
 
@@ -8,8 +8,11 @@ Atualizado em 07/10/2026.
 - Em 17/02/2026 virou a **Lei 15.350/2026**, com veto parcial (**Mensagem 124/2026**, **VET 12/2026**, 35 dispositivos).
 - Só a tabela de **01/02/2026** foi sancionada. Foram vetadas as colunas de 2027, 2028 e 2029 (Tabela A do Anexo I e fatores de GAL, GR e FCs).
 - Motivo do veto: inconstitucionalidade e contrariedade ao interesse público, com base no art. 21 da LRF (aumento de despesa com parcelas posteriores ao fim do mandato) e no risco de ultrapassar o teto constitucional.
-- O **VET 12/2026 ainda está em tramitação**: sobrestando a pauta do Congresso desde 22/03/2026, sem deliberação em sessão conjunta (conferido na lista de vetos em tramitação de 07/10/2026).
-- Se o veto for derrubado, valem as tabelas de 2027 a 2029 do autógrafo. Se for mantido, vale só a de 2026.
+- O **VET 12/2026 foi apreciado em 17/12/2026** (sessão conjunta, [detalhe do veto](https://www.congressonacional.leg.br/materias/vetos/-/veto/detalhe/18051)):
+  - **Derrubados** (vão à promulgação): 12.26.002 (art. 7º, V, GAL), 12.26.004 (art. 8º, §2º, II, GR a partir de 01/07/2027), 12.26.031 (art. 11, I, b), 12.26.033 (art. 3º, II, Anexo I) e 12.26.035 (art. 9º, II, vigência das demais colunas). Valem as tabelas de 2027 a 2029 do autógrafo para vencimento, GAL e GR.
+  - **Mantidos**: 12.26.001, 003, 028, 029, 030, 032 e 034. Inclui os incisos VI e VII do art. 10: os fatores das FCs não caem em 2027/2028.
+  - **Não apreciados**: 12.26.005 a 027 (reajuste de aposentadorias do §6º do art. 9º e licença compensatória do art. 9-A).
+  - Texto promulgado das partes derrubadas ainda não localizado (conferido em 18/12/2026).
 
 ## Arquivos
 
